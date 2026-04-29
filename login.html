@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KidFlix – Entrar</title>
+  <link rel="stylesheet" href="css/login.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+
+  <div class="login-wrapper">
+    <!-- Logo / Header -->
+    <div class="logo-area">
+      <h1 class="logo-text">
+        <span class="kid">Kid</span><span class="flix">Flix</span>
+      </h1>
+      <p class="tagline">Sua TV favorita! 🎉</p>
+    </div>
+
+    <!-- Card de Login -->
+    <div class="login-card">
+      <div class="card-header">
+        <h2>Quem vai assistir? 👀</h2>
+        <p>Digite seu e-mail para entrar</p>
+      </div>
+
+      <div class="form-group">
+        <label for="emailInput">📧 Seu E-mail</label>
+        <input
+          type="email"
+          id="emailInput"
+          placeholder="exemplo@email.com"
+          autocomplete="email"
+          autofocus
+        />
+        <div class="input-border"></div>
+      </div>
+
+      <div id="errorMsg" class="error-msg hidden">
+        <span>⚠️</span> Por favor, digite um e-mail válido!
+      </div>
+
+      <button class="btn-entrar" id="btnEntrar" onclick="handleLogin()">
+        <span class="btn-text">Entrar na KidFlix! 🚀</span>
+        <span class="btn-loading hidden">Verificando... ⏳</span>
+      </button>
+
+      <div class="decorative-chars">
+        <span>⭐</span><span>🎈</span><span>🌈</span><span>🎠</span><span>🦄</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Personagens decorativos -->
+  <div class="decoration left-deco">🦁</div>
+  <div class="decoration right-deco">🐉</div>
+
+  <script src="config.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>KidFlix 📺</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <!-- YouTube IFrame Player API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+</head>
+<body>
+  <div id="app">
+
+    <!-- ===== TOPBAR ===== -->
+    <header id="topbar">
+      <div class="logo-brand">
+        <span class="kid">Kid</span><span class="flix">Flix</span>
+      </div>
+
+      <div class="channel-info">
+        <span class="channel-num" id="topChannelNum">1</span>
+        <span class="channel-icon" id="topChannelIcon">⚡</span>
+        <span class="channel-name" id="topChannelName">Carregando...</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn-icon" title="Modo TV" onclick="KidFlix.toggleTvMode()">📺</button>
+        <button class="btn-icon" title="Sair" onclick="KidFlix.logout()">🚪</button>
+      </div>
+    </header>
+
+    <!-- ===== PLAYER PRINCIPAL ===== -->
+    <div id="player-container">
+      <!-- Wrapper do iframe do YouTube -->
+      <div id="yt-player-wrapper">
+        <div id="yt-player"></div>
+      </div>
+
+      <!-- Bloqueador de cliques sobre o iframe (impede UI nativa do YouTube) -->
+      <div id="player-blocker"></div>
+
+      <!-- Overlay de efeitos visuais TV -->
+      <div id="tv-overlay"></div>
+
+      <!-- Overlay de transição -->
+      <div id="transition-overlay">
+        <img id="transition-img" src="" alt="" style="display:none" />
+        <video id="transition-video" src="" playsinline muted style="display:none"></video>
+      </div>
+
+      <!-- Feedback visual de troca de canal -->
+      <div id="channel-feedback">
+        <div class="cf-icon" id="cfIcon">⚡</div>
+        <div class="cf-num" id="cfNum">01</div>
+        <div class="cf-name" id="cfName">ThunderCats</div>
+      </div>
+
+      <!-- Indicador de digitação numérica -->
+      <div id="channel-input-display" aria-live="polite"></div>
+    </div>
+
+    <!-- ===== CONTROLE REMOTO ===== -->
+    <div id="remote-panel">
+
+      <!-- Teclado numérico -->
+      <div class="numpad">
+        <button class="btn-num" onclick="KidFlix.remoteNumPress(1)">1</button>
+        <button class="btn-num" onclick="KidFlix.remoteNumPress(2)">2</button>
+        <button class="btn-num" onclick="KidFlix.remoteNumPress(3)">3</button>
+        <button class="btn-num" onclick="KidFlix.remoteNumPress(4)">4</button>
+        <button class="btn-num" onclick="KidFlix.remoteNumPress(5)">5</button>
+        <button class="btn-num" onclick="KidFlix.remoteNumPress(6)">6</button>
+        <button class="btn-num" onclick="KidFlix.remoteNumPress(7)">7</button>
+        <button class="btn-num" onclick="KidFlix.remoteNumPress(8)">8</button>
+        <button class="btn-num" onclick="KidFlix.remoteNumPress(9)">9</button>
+        <button class="btn-num" style="grid-column:2" onclick="KidFlix.remoteNumPress(0)">0</button>
+      </div>
+
+      <!-- Navegação de canais + volume -->
+      <div class="center-controls">
+        <div class="channel-nav">
+          <button class="btn-nav prev" onclick="KidFlix.prevChannel()">◀ Anterior</button>
+          <button class="btn-nav next" onclick="KidFlix.nextChannel()">Próximo ▶</button>
+        </div>
+
+        <div class="volume-control">
+          <button class="btn-vol" onclick="KidFlix.volDown()" title="Diminuir volume">🔉</button>
+          <div class="volume-bar" id="volumeBar">
+            <!-- Gerado por JS -->
+          </div>
+          <button class="btn-vol" onclick="KidFlix.volUp()" title="Aumentar volume">🔊</button>
+        </div>
+      </div>
+
+      <!-- Ações laterais -->
+      <div class="side-controls">
+        <button class="btn-action channels-btn" onclick="KidFlix.openChannelMenu()">
+          ☰ Canais
+        </button>
+        <button class="btn-action cast-btn" onclick="KidFlix.startCast()">
+          📡 Transmitir
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ===== MODAL GRADE DE CANAIS ===== -->
+  <div id="channels-modal" role="dialog" aria-modal="true" aria-label="Grade de canais">
+    <div class="channels-panel">
+      <div class="modal-handle"></div>
+      <h3>📺 Selecione um Canal</h3>
+      <div class="channels-list" id="channelsList">
+        <!-- Gerado por JS -->
+      </div>
+      <button class="btn-close-modal" onclick="KidFlix.closeChannelMenu()">✕ Fechar</button>
+    </div>
+  </div>
+
+  <!-- ===== MODAL TRANSMITIR ===== -->
+  <div id="cast-modal" role="dialog" aria-modal="true" aria-label="Transmitir para TV">
+    <div class="cast-panel">
+      <div class="modal-handle"></div>
+      <div class="cast-header">
+        <span class="cast-big-icon">📡</span>
+        <h3>Transmitir para TV</h3>
+      </div>
+      <p class="cast-subtitle">Escolha como exibir o KidFlix na sua televisão:</p>
+      <div class="cast-options">
+        <div class="cast-option">
+          <span class="cast-opt-icon">🔵</span>
+          <div class="cast-opt-info">
+            <strong>Chromecast</strong>
+            <p>Clique no ícone de transmissão na barra do Chrome</p>
+          </div>
+        </div>
+        <div class="cast-option">
+          <span class="cast-opt-icon">📺</span>
+          <div class="cast-opt-info">
+            <strong>Smart TV (Miracast)</strong>
+            <p>Use o espelhamento de tela do seu dispositivo</p>
+          </div>
+        </div>
+        <div class="cast-option">
+          <span class="cast-opt-icon">🍎</span>
+          <div class="cast-opt-info">
+            <strong>AirPlay (Apple)</strong>
+            <p>Use o menu de espelhamento no iOS ou macOS</p>
+          </div>
+        </div>
+      </div>
+      <button class="btn-close-modal" onclick="KidFlix.closeCastModal()">✕ Fechar</button>
+    </div>
+  </div>
+
+  <!-- ===== MODAL CONFIRMAR SAÍDA ===== -->
+  <div id="logout-modal" role="dialog" aria-modal="true" aria-label="Confirmar saída">
+    <div class="confirm-panel">
+      <div class="confirm-emoji">👋</div>
+      <h3>Saindo do KidFlix?</h3>
+      <p>Tem certeza que quer sair?</p>
+      <div class="confirm-actions">
+        <button class="btn-confirm-cancel" onclick="KidFlix.cancelLogout()">😊 Ficar</button>
+        <button class="btn-confirm-ok" onclick="KidFlix.confirmLogout()">👋 Sair</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
